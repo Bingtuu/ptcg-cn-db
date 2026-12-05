@@ -2,7 +2,7 @@
 
 > 开始工作前先读本文件。只记录当前状态、有效决策和未关闭事项；完整历史见 [2026-10-25 归档](docs/archive/STATUS-2026-10-25.md)，任务细节见 `tasks/done/` 与 `reports/`。
 >
-> 最近更新：2026-11-21；PRD v1.44；实时库 user_version=14 / schema_version=3.0.0。
+> 最近更新：2026-12-05；PRD v1.44；实时库 user_version=14 / schema_version=3.0.0。
 
 ## 当前状态
 
@@ -18,15 +18,15 @@
 
 **task 076 DONE：监控 nameEn 桥探测（PRD v1.43）。** mik 英文桥滞后发布且不改 cardsNum 致 L0 增量探测天然不可见——`config/bridge_pending.yml`（初始 CSV10.5C/10.6C）+ `ptcgdb/monitor/bridge.py` 落地：L0 非 dry-run 每轮强刷挂账系列详情比对上游 nameEn 覆盖 vs 库内 name_en，发布 → `bridge` 事件 + 通知 + CLI 回显；**探测不自动清偿**，runbook 手动（scrape→ingest→validate→activate→remap，英勇手镯等 misses 自动清偿）；单系列异常隔离、dry-run 零额外请求承诺不破。1315 全量绿 + ruff 净。
 
-**当前数据（2026-11-21，本轮轮询后）**：
+**当前数据（2026-12-05，本轮轮询后）**：
 
 - 卡牌实时库：**140 系列，13,679 行**（13,671 active + 8 deprecated；11-13 SVP 560→578 已激活，11-21 英文桥两系列 name_en 补齐后 active name_en 零空缺）。
-- 赛事实时库（2026-11-21 轮询后）：1,210 tournaments / 81,067 decks / 115,109 appearances / 2,304,802 deck_cards / 210,480 pairings；mik 收 68 场新赛事（3799–3866，近期城市赛后续场次，未完赛场次 rank 400 确定性缺失）；limitless_site +10 场。mapping_status full 66,841 / partial 14,226（全部卡组已评级）；未清偿 misses 65,334（≈ deck_cards NULL 65,236，96%+ 为 limitless 源 Mega 时代无简中印刷预期缺口；11-15 口径的 10,477 系约 2 万从未 remap 卡组未登记的低报，本轮全量 remap 后归实）。
+- 赛事实时库（2026-12-05 轮询后）：1,235 tournaments / 84,683 decks / 119,985 appearances / 2,412,370 deck_cards / 210,480 pairings；本轮 mik 净增 +8 场新赛事（新抓 1,973 raw，以已收编赛事的迟到卡组表为主）；limitless accepted=228；limitless_site 索引页刷新无窗口内新赛事。mapping_status full 70,457 / partial 14,226（全部卡组已评级）；未清偿 misses 65,334（≈ deck_cards NULL 65,236，96%+ 为 limitless 源 Mega 时代无简中印刷预期缺口，随 remap-decks 刷新）。
 - 合法性：4 份快照，standard 当前 G/H/I/J。真实验收 A1/A4–A8 全 PASS，见 `reports/acceptance-20261121.md`。
 - dist schema 3.0.0：**v20261121.5 / data_version=5**，十四件套计数与实时 SQL 全对平；`data_revisions` 首实战——cards.jsonl changed=348（两桥系列 174×2 就地修订精确命中），added=18（11-13 SVP 激活随本轮补入包）。
 - **3710 口径**：第 1 页 64 队忠实入库 351 行出战（raw rank 全 -1 保真；共用卡组 `mik_moe:688431` 两队各一条独立 rank=-1 出战）；整场 108 队——**task 075 确证补抓不可行（2026-11-08）**：mik v3 已删除该赛事（rank page-2 实探 code=400「该赛事不存在」，秋季场预赛改号 3754/正赛 3734），第 2 页 44 队永久不可恢复，3710 以 top64 为最终状态；3754 随常规轮询自然收编。
-- **mik 源停摆**：2026-10-31 起 tcg.mik.moe 迁移 areazero.gg 且旧 API 404，mik 侧采集按政策停摆（areazero 要求逐请求人工确认，禁止批量）；mik 赛事数据停在停摆前快照 + 本地 raw 可重放。EN/JP 源不受影响。
-- 测试基线：task 065 完成后 **1304 passed**（含 -W error 弃用清零）、ruff 全净。
+- **mik 源**：2026-10-31 停摆结论已于 11-07 翻案——v3 卡牌/赛事 API 全部恢复，按原管线正常轮询（详见「当前运维与技术债」首条）；areazero 新域维持不采集政策。
+- 测试基线：**1322 passed**（task 080 后）、ruff 全净。
 
 ## 当前任务队列
 
@@ -107,6 +107,7 @@ M0–M12 均已完成：
 
 ## 近期记录
 
+- **2026-12-05 轮询**：L0 无卡变动（activated=[] / blocked=0，bridge_pending 已清空无探测对象）；mik 首轮熔断中止（产物落盘），串行重跑一次通过（新抓 1,973 raw）；limitless accepted=228、site 索引页刷新无窗口内新赛事，blocked 全 0。全库净增 +8 tournaments / +1,862 decks / +2,650 appearances / +55,605 deck_cards / pairings +0（1,235 / 84,683 / 119,985 / 2,412,370 / 210,480）。L0 无卡变动，按边界本轮不重导 dist。
 - **2026-11-29 城市赛选手数回填（下游 BattleFrontier 快照阻塞清偿）**：17 场第五赛季城市赛（11-15/11-21/11-22）入库时赛事进行中，detail raw participantCount=0 且 mik 通道断点续传不刷新已有 detail → static_weight 空、进不了合格快照。处置：备份（versions/ptcg-cn-before-participant-backfill-20261129105506.db）→ 按 backfill-topcut 同款模式 force 重抓 17 场 detail（官方 participantCount 64–155，status 全 ended）→ ingest-tourneys 回写 → 视图 static_weight 17/17 非空且全部满足合格口径（master/is_qual=0/is_team=0/basis=cn）。**3817 清退**：与 3824 同名同日的空预告重复（0 出场 0 对阵），mik API 实测 code=400「该赛事不存在」、11-27 最新系列 list raw 已不含 → 按 task 058 幽灵赛事先例删行（删前核零引用，备份可回滚），tournaments 1228→1227。运维教训：mik 通道对「入库时进行中」的赛事不刷新 detail，进行中→结束的 participantCount 0→N 需要定向 force 重抓（本轮脚本 .scratch/backfill_participant_20261129.py）。
 - **2026-11-28 轮询（site 通道恢复，全绿收官）**：limitlesstcg.com 域可达性恢复，site 通道断点续跑一次通过（fetched=10 索引页刷新，无窗口内新赛事，11-27 熔断事项关闭）；L0 无卡变动；三通道全量轮询 blocked 全 0、mik 无新 raw（昨日已收齐）。全库计数与 11-27 持平：1,228 tournaments / 82,821 decks / 117,335 appearances / 2,356,765 deck_cards / 210,480 pairings。
 - **2026-11-27 轮询（site 通道网络阻塞待续跑）**：L0 无卡变动（activated=[] / blocked=0，英文桥挂账已清空无探测对象）；mik + limitless 双通道完成（blocked 全 0），全库净增 +18 tournaments / +1,754 decks / +2,226 appearances / +51,963 deck_cards / pairings +0（1,228 / 82,821 / 117,335 / 2,356,765 / 210,480）。limitless_site 通道两轮均熔断中止：limitlesstcg.com 全域 TCP 不可达（SSL 握手超时 → 连接超时，本机其余网络正常，11-21 轮询时该域可达，判为瞬断/路由级问题）；已抓 6 张索引页 raw 落盘可断点续传，待网络恢复后 `monitor tourneys --source limitless_site` 续跑。
