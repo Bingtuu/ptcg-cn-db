@@ -6,6 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![CI](https://img.shields.io/github/actions/workflow/status/Bingtuu/ptcg-cn-db/ci.yml?branch=main&style=flat-square&label=CI)](.github/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/Status-140系列/13,671张-brightgreen.svg?style=flat-square)](STATUS.md)
 [![PRD](https://img.shields.io/badge/PRD-v1.44-blue.svg?style=flat-square)](docs/简中PTCG卡牌数据库_PRD与技术方案.md)
 [![Tests](https://img.shields.io/badge/Tests-1322%20passed-success.svg?style=flat-square)](STATUS.md)
@@ -23,7 +24,7 @@
 ## ✨ 亮点
 
 - **📸 快照化合法性引擎** —— 赛制标记 + 白名单 + 禁卡表 + 视作覆盖 + 能量种类全部按生效日版本化；旧快照永不删除，可回放任意历史环境（`legal_at('2026-08-01', 'standard')`）。当前快照：standard（G/H/I/J，2026-09-16 起生效）/ open
-- **🏆 真实赛事卡组管线（CN/EN/JP 三赛区）** —— dist `v20261121.5`（schema 3.0.0）快照含 1,210 场赛事 / 81,067 套卡组 / 115,109 条出战记录 / 210,480 桌逐局对阵；卡组内容与出战记录分表（同一套 60 张可跨赛事、跨选手复用）；三赛区旋转日历 + 赛事日期自动推导环境标号，CN/EN/JP 样本以 `basis` 口径隔离互不混同；**CN 侧 mik 全量历史回补收官**（55/55 系列 raw），EN 侧 Limitless **API + 主站双通道**（官方大赛 Top Cut，含 Worlds 2025 与亚洲联赛）+ **在线公开赛收编**（platform 自办 ≥64 人非休闲场，pre-Mega 段 388 场 + GHIJ 窗 220 场，tier=online_open coef=0.5），JP 侧聚合站壳 + 官方卡组码卡表解析
+- **🏆 真实赛事卡组管线（CN/EN/JP 三赛区）** —— 赛事实时库（2026-12-05 轮询后）1,235 场 / 84,683 套卡组 / 119,985 条出战 / 2,412,370 条卡表行 / 210,480 桌逐局对阵；dist `v20261121.5`（schema 3.0.0）快照含 1,210 场赛事 / 81,067 套卡组 / 115,109 条出战记录 / 210,480 桌逐局对阵；卡组内容与出战记录分表（同一套 60 张可跨赛事、跨选手复用）；三赛区旋转日历 + 赛事日期自动推导环境标号，CN/EN/JP 样本以 `basis` 口径隔离互不混同；**CN 侧 mik 全量历史回补收官**（55/55 系列 raw），EN 侧 Limitless **API + 主站双通道**（官方大赛 Top Cut，含 Worlds 2025 与亚洲联赛）+ **在线公开赛收编**（platform 自办 ≥64 人非休闲场，pre-Mega 段 388 场 + GHIJ 窗 220 场，tier=online_open coef=0.5），JP 侧聚合站壳 + 官方卡组码卡表解析
 - **📊 可复算的统计指标 + 对阵矩阵** —— 加权出场率 WUR / 胜率 WR（逐局战绩与 top-cut 转化率两层口径，支持镜像局剔除）/ 加权胜率 WWS（贝叶斯收缩）/ matchup 对阵矩阵（archetype×archetype 逐局胜率）；**公式只在 canonical SQL 文件里**（单一事实源），权重输入全量落库，任何人都能用 SQL 原样重放每一个数字
 - **🔍 像写 SQL 一样查库** —— `ptcgdb query` 只读 ad-hoc SQL；导出 DB 自带统计物化视图，口径词表 hash 版本化进 meta
 - **🌏 三语卡名映射** —— 简中卡英文桥 13,370 张、日文名 11,038 张（2026-11-21）；映射来源经 `external_ids` 体系逐条可溯，pokemon-card.com 官方抽样核对一致率 100%
@@ -57,7 +58,7 @@ ruff check .
 
 ## 🚀 快速预览
 
-> 卡牌实时库（2026-11-21）：**140 系列 / 13,671 张 active 卡**（+8 deprecated；三语卡名 EN 13,370 / JA 11,038）；合法卡池 **standard 6,464 / open 13,642**（legal_at 2026-11-21，赛制 2026-09-16 版快照）。dist `v20261121.5` / schema 3.0.0 的赛事快照：**1,210 场（CN mik + EN 双通道 + JP 对齐样本）/ 81,067 套卡组 / 115,109 条出战 / pairings 210,480 桌**（GHIJ 收割窗：SEASAC 联赛杯官方档 + online_open 非官方档 220 场，MAX(date)=2026-11-08）；后续轮询计数会变化，以 `dist/manifest.json` 和 STATUS 为准。
+> 卡牌实时库（2026-12-05）：**140 系列 / 13,679 行**（13,671 张 active + 8 deprecated；三语卡名 EN 13,370 / JA 11,038，2026-11-21 口径，其后 L0 无卡变动）；合法卡池 **standard 6,464 / open 13,642**（legal_at 2026-11-21，赛制 2026-09-16 版快照，见 `reports/acceptance-20261121.md`）。赛事实时库（2026-12-05 轮询后）：**1,235 场 / 84,683 套卡组 / 119,985 条出战 / 2,412,370 条卡表行 / pairings 210,480 桌**。dist `v20261121.5` / schema 3.0.0 的赛事快照：**1,210 场（CN mik + EN 双通道 + JP 对齐样本）/ 81,067 套卡组 / 115,109 条出战 / pairings 210,480 桌**（GHIJ 收割窗：SEASAC 联赛杯官方档 + online_open 非官方档 220 场，MAX(date)=2026-11-08）；后续轮询计数会变化，以 `dist/manifest.json` 和 STATUS 为准。
 
 ### CLI 速查
 

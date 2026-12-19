@@ -150,6 +150,7 @@ def test_skipped_before_date_keeps_audit_list(tmp_path: Path):
 def test_notify_pwsh_template_no_double_replace(monkeypatch):
     from ptcgdb.monitor import notify as notify_mod
 
+    monkeypatch.setattr("ptcgdb.monitor.notify.platform.system", lambda: "Windows")
     rendered = notify_mod.desktop_command("真实标题", "消息含 {title} 字面量")
     script = rendered[-1]
     assert script.count("真实标题") == 1

@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 状态 | TODO（阻塞：mik 主源停摆） |
+| 状态 | 部分落地（A1 已交付：GHIJ pairings 1,063 行入 dist，data_version 2；online_open 2026 放宽与 mik 侧待后续拍板。mik 主源停摆结论已于 2026-11-07 翻案，v3 卡牌/赛事 API 已恢复） |
 | 关联 | PRD FR-9.x 赛事管线；下游赛制对齐校准窗（task 103 重验数据基础） |
 | 预估 | 1~2 天 + 源站恢复等待 |
 
@@ -16,7 +16,7 @@
 - **供给确认（实证）**：① 库内 140,965 行 pairings 全部来自 limitless 源、止于 2025-12-27——2026 年 GHIJ 时代的 pairings 一行的都没抓过；② limitless list raw（5 页 5,000 条目，覆盖至 2026-10-24）中 2026-09..11 有 733 场事件，pairings 段有无待抽样实探（执行第一步）；③ 2026-10-25..11-08 的 list 需联网补抓。
 - **为什么没入库（闸门定位，2026-11-04）**：`ingest_limitless` 的 FR-9.8 窗口守卫（`enforce_window` 默认开）——EN 对齐窗口由 `envs.alignment_window()` 按 CN 当前段（GHIJ）对赛区段做超集推导，现有种子 EN 段 H/I/J 止 2026-04-09 → **窗口 (2025-04-11, 2026-04-09)，2026-09-16 之后的赛事全部 skipped_out_of_window**。这就是「实际抓取还没跑（或没入库）」的机制性原因：采集端翻页范围同样受窗口限（减少无效请求），2026 下半年的 limitless raw 只有 list 索引 incidental 覆盖。
 - **待拍板项（执行前必须用户确认）**：EN 日历需新增 2026-04-10 起的 J 时代段（config/tournament_envs.yml 惯例要求官方公告 source_url，不编造）→ 对齐窗口滚动前移覆盖 GHIJ 时代；PRD v1.13「窗口随简中环境演进滚动前移」是既有拍板，但新段 source_url 与收录口径（哪些 tier 进窗）需确认。
-- mik 2026-10-31 起全站 302 → areazero.gg 停摆，CN 赛事自身仍无对局供给（task 052 实证不变）；本任务走 limitless intl_aligned 通道，不受 mik 停摆影响。
+- mik 2026-10-31 停摆结论已于 2026-11-07 翻案：v3 卡牌/赛事 API 全部恢复，按原管线正常轮询；CN 赛事自身仍无对局供给（task 052 实证不变）；本任务走 limitless intl_aligned 通道。
 - 下游验收口径（用户给出）：`pairings MAX(date) ≥ 2026-09-16 且 GHIJ 行 > 0` → 下游自动开跑对齐窗重验（36 格 n 盘点 → sim↔real 相关复验 → task 103 预注册 D1 门判定格级外部效度）。
 
 ## 执行记录（2026-11-06，A1 交付已落地）
@@ -27,7 +27,7 @@
 - [x] dist 重导：067 机制首实战——`data_version` 1→2，`data_changes` 显性给出 pairings/tournaments/decks 差集
 - [x] **A1 验收口径达成：pairings MAX(date)=2026-10-16 ≥ 2026-09-16，GHIJ 行=1,063 > 0** → 下游可自动开跑对齐窗重验（36 格 n 盘点 → sim↔real 相关复验 → task 103 D1 门）
 - [ ] 待拍板（不影响本次验收）：online_open 2026 段是否放宽收编（v1.35「后段再议」）——可显著扩大 GHIJ pairings 供给（窗口内被拒的 700+ 场大多属此）；EN 日历 J 时代段 source_url 补录（env 已能推导 HIJ，低优先）
-- [ ] mik 侧 CN 对局供给：仍阻塞于 areazero 停摆（长期项，见「步骤（历史留痕）」）
+- [ ] mik 侧 CN 对局供给：mik v3 已于 2026-11-07 恢复，但 CN 赛事自身仍无对局供给（长期项，见「步骤（历史留痕）」与 STATUS「当前运维与技术债」）
 
 ## 步骤（历史留痕）
 

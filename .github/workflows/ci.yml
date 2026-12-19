@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -e ".[dev]"
+
+      - name: Guard offline checkout
+        run: |
+          if [ -e data ] || [ -e dist ]; then
+            echo "CI checkout must not contain data/ or dist/"
+            exit 1
+          fi
+
+      - name: Ruff
+        run: ruff check .
+
+      - name: Pytest (offline)
+        env:
+          PYTHONPATH: .
+          http_proxy: http://127.0.0.1:1
+          https_proxy: http://127.0.0.1:1
+          HTTP_PROXY: http://127.0.0.1:1
+          HTTPS_PROXY: http://127.0.0.1:1
+          ALL_PROXY: http://127.0.0.1:1
+          NO_PROXY: ""
+          no_proxy: ""
+        run: |
+          # After install, drop remaining network so tests cannot reach the internet.
+          if command -v unshare >/dev/null 2>&1 && unshare --net --map-root-user -- true >/dev/null 2>&1; then
+            unshare --net --map-root-user -- bash -c 'ip link set lo up 2>/dev/null || true; export PATH PYTHONPATH; pytest -q'
+          else
+            pytest -q
+          fi
+          if [ -e data ] || [ -e dist ]; then
+            echo "tests must not create or modify data/ or dist/"
+            exit 1
+          fi
