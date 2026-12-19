@@ -34,13 +34,10 @@ jobs:
       - name: Pytest (offline)
         env:
           PYTHONPATH: .
-          http_proxy: http://127.0.0.1:1
-          https_proxy: http://127.0.0.1:1
           HTTP_PROXY: http://127.0.0.1:1
           HTTPS_PROXY: http://127.0.0.1:1
           ALL_PROXY: http://127.0.0.1:1
           NO_PROXY: ""
-          no_proxy: ""
         run: |
           # After install, drop remaining network so tests cannot reach the internet.
           if command -v unshare >/dev/null 2>&1 && unshare --net --map-root-user -- true >/dev/null 2>&1; then
