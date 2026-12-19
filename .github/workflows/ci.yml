@@ -31,6 +31,9 @@ jobs:
       - name: Ruff
         run: ruff check .
 
+      - name: Doc consistency
+        run: python tools/check_doc_consistency.py
+
       - name: Pytest (offline)
         env:
           PYTHONPATH: .

@@ -6,6 +6,8 @@
 
 ## 当前状态
 
+**task 081 DONE：文档摘要一致性检查。** 新增只读脚本 `tools/check_doc_consistency.py`，以 STATUS 当前数据为源核对 README/AGENTS 摘要数字，实时库与 dist 快照分口径；CI 在 PR 上拦截漂移。全量 **1344 passed** + ruff 净。
+
 **task 080 DONE：manifest 记录级修订日志（PRD v1.44）。** 下游诉求：data_changes 行数差集对**就地内容修订**（卡文本订正、archetype 漂移，行数不变）不可见，校准包无法判断存量是否重算。导出边界在文件指纹之外对契约 JSONL 八件做记录级内容 diff（每文件主键 → blake2b-64 行哈希；deck_cards 同键冲突出现序后缀），manifest 增 `data_revisions`（变更文件 → {added, removed, changed, changed_ids, truncated}，changed_ids 截断 500；指纹未变/首发布 {}）——纯增量字段不升 schema major，data_version 指纹驱动语义不变。TDD 5 项新测试，全量 **1322 passed** + ruff 净；首次随下次 export 入包。
 
 **task 077 DONE：修复 rollback 备份选择优先级反转（task 064 回归，生产级隐患）。** 11-13 轮询后验收首现 A6 FAIL：根因为 task 064（11-07 23:53 合入，当晚 23:17 验收的 36 分钟后）修同日 .10>.9 时把版本化备份标 0 / 临时备份（before-*/pre-*/base）标 1，`max()` 下任何临时备份恒胜，与注释声明的「版本化优先」相反；064 单测只覆盖纯版本化排序故漏网。生产 `data/versions/` 混档，彼时 `legal rollback` 会选中 8 月 2 日 pre-task019 旧库（15MB）——**回滚即毁库风险随本修复消除**。修复 = `_key` 优先级对调（版本化 1 / 临时 0 按名兜底），补混合目录 + 纯临时目录回归测试 2 项；1317 全量绿 + ruff 净，复跑 accept A1/A4–A8 全 PASS（A6 正确选中 v20261113.1 复原）。
@@ -23,15 +25,16 @@
 - 卡牌实时库：**140 系列，13,679 行**（13,671 active + 8 deprecated；11-13 SVP 560→578 已激活，11-21 英文桥两系列 name_en 补齐后 active name_en 零空缺）。
 - 赛事实时库（2026-12-05 轮询后）：1,235 tournaments / 84,683 decks / 119,985 appearances / 2,412,370 deck_cards / 210,480 pairings；本轮 mik 净增 +8 场新赛事（新抓 1,973 raw，以已收编赛事的迟到卡组表为主）；limitless accepted=228；limitless_site 索引页刷新无窗口内新赛事。mapping_status full 70,457 / partial 14,226（全部卡组已评级）；未清偿 misses 65,334（≈ deck_cards NULL 65,236，96%+ 为 limitless 源 Mega 时代无简中印刷预期缺口，随 remap-decks 刷新）。
 - 合法性：4 份快照，standard 当前 G/H/I/J。真实验收 A1/A4–A8 全 PASS，见 `reports/acceptance-20261121.md`。
-- dist schema 3.0.0：**v20261121.5 / data_version=5**，十四件套计数与实时 SQL 全对平；`data_revisions` 首实战——cards.jsonl changed=348（两桥系列 174×2 就地修订精确命中），added=18（11-13 SVP 激活随本轮补入包）。
+- dist schema 3.0.0：**v20261121.5 / data_version=5**，赛事快照 1,210 场 / 81,067 套卡组 / 115,109 条出战 / 210,480 桌；十四件套计数与实时 SQL 全对平；`data_revisions` 首实战——cards.jsonl changed=348（两桥系列 174×2 就地修订精确命中），added=18（11-13 SVP 激活随本轮补入包）。
 - **3710 口径**：第 1 页 64 队忠实入库 351 行出战（raw rank 全 -1 保真；共用卡组 `mik_moe:688431` 两队各一条独立 rank=-1 出战）；整场 108 队——**task 075 确证补抓不可行（2026-11-08）**：mik v3 已删除该赛事（rank page-2 实探 code=400「该赛事不存在」，秋季场预赛改号 3754/正赛 3734），第 2 页 44 队永久不可恢复，3710 以 top64 为最终状态；3754 随常规轮询自然收编。
 - **mik 源**：2026-10-31 停摆结论已于 11-07 翻案——v3 卡牌/赛事 API 全部恢复，按原管线正常轮询（详见「当前运维与技术债」首条）；areazero 新域维持不采集政策。
-- 测试基线：**1322 passed**（task 080 后）、ruff 全净。
+- 测试基线：**1344 passed**（task 081 后）、ruff 全净。
 
 ## 当前任务队列
 
 | 任务 | 状态 | 范围 |
 |---|---|---|
+| 081 | DONE | 文档摘要一致性检查：STATUS 为源核对 README/AGENTS 实时库与 dist 快照数字，CI 拦截漂移 |
 | 080 | DONE | manifest 记录级修订日志（PRD v1.44）：data_revisions 记录级 diff 补 data_changes 行数差集的就地修订盲区，TDD 5 项，1322 全绿 |
 | 079 | DONE | .scratch 治理：删 31 个历史整库备份（4.2GB）+ 站方 cookie 残留，.gitignore 收口整体忽略；目录结构遵循 PRD §8 无需重组 |
 | 078 | DONE | 运维残渣清理：accept-work 5.1GB 验收副本清空、versions 清退 supersede 临时备份 431MB（保留 before-task070 为最新 DR 点）、STATUS 3710 表述对齐 075 |
