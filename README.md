@@ -9,7 +9,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/Bingtuu/ptcg-cn-db/ci.yml?branch=main&style=flat-square&label=CI)](.github/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/Status-140系列/13,671张-brightgreen.svg?style=flat-square)](STATUS.md)
 [![PRD](https://img.shields.io/badge/PRD-v1.44-blue.svg?style=flat-square)](docs/简中PTCG卡牌数据库_PRD与技术方案.md)
-[![Tests](https://img.shields.io/badge/Tests-1322%20passed-success.svg?style=flat-square)](STATUS.md)
+[![Tests](https://img.shields.io/badge/Tests-1344%20passed-success.svg?style=flat-square)](STATUS.md)
 
 [产品需求文档](docs/简中PTCG卡牌数据库_PRD与技术方案.md) · [开发进展](STATUS.md) · [工程约定](AGENTS.md)
 
@@ -52,7 +52,7 @@ ptcgdb init-db           # 建库 + 全部迁移（默认 data/ptcg-cn.db）
 开发自检：
 
 ```bash
-python -m pytest -q      # 1322 测试（全量约 7 分钟）
+python -m pytest -q      # 1344 测试（全量约 7 分钟）
 ruff check .
 ```
 

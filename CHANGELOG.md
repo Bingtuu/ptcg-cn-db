@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Unreleased] - 2026-12-19
+
+### Added
+
+- task 081 文档摘要一致性检查：新增只读离线脚本 `tools/check_doc_consistency.py`，以 STATUS.md 当前数据为源核对 README/AGENTS 的实时库系列/行数/active/deprecated、轮询日期、schema/user_version、dist 快照版本与计数、测试基线；实时库与 dist 快照分口径解析。配套 `tests/test_doc_consistency.py`，并接入 CI
+
 ## [Unreleased] - 2026-11-15
 
 ### Added
