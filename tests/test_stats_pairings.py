@@ -192,8 +192,8 @@ def test_view_exists_and_resolves_games(db):
 def test_migration_013_idempotent(tmp_path):
     """重复 apply_migrations 无副作用；013 脚本自身重复执行亦幂等（IF NOT EXISTS）。"""
     db = tmp_path / "m.db"
-    assert apply_migrations(db) == 14  # 最新版本（task 062 后 014）
-    assert apply_migrations(db) == 14  # user_version 机制跳过
+    assert apply_migrations(db) == 15  # 最新版本（task 082 后 015）
+    assert apply_migrations(db) == 15  # user_version 机制跳过
     sql = (Path(__file__).parent.parent
            / "ptcgdb/migrations/013_pairing_players.sql").read_text(encoding="utf-8")
     conn = sqlite3.connect(db)

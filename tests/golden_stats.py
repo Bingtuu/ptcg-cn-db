@@ -6,6 +6,7 @@
 - T3 senior 组别（division 过滤用）、T4 预赛（is_qual 排除用）、
   T5 tier_coef=NULL（权重输入缺失排除用）
 - T6 topcut_slots=NULL（B 层赛事范围排除、WUR 仍计入——meta n_tournaments 口径验证用）
+- T7 format='expanded'（task 082：开放赛制赛事不进 eligible，期望值与无 T7 完全一致）
 - D1~D5 为 full 卡组；D6 为 partial（隔离验证：不进统计、不进归一化分母）
 
 期望值由 expected() 用与 PRD FR-9.4 公式等价的 Python 计算给出（容差 1e-9），
@@ -27,6 +28,7 @@ DATE_TO = "2026-08-01"
 
 T1, T2 = "mik_moe:9001", "mik_moe:9002"
 T6 = "mik_moe:9006"  # topcut_slots=NULL：WUR 计入、B 层排除
+T7 = "mik_moe:9007"  # format='expanded'：永不进 eligible（task 082）
 G1, G2, G3 = "沙奈朵ex", "博士的研究", "庆典场地"
 
 
@@ -61,22 +63,31 @@ def build_golden_db(db_path: Path) -> Path:
             )
 
         tournaments = [
-            # (id, tier, coef, division, date, participants, topcut, is_qual, is_team)
-            (T1, "super", 2.0, "master", "2026-07-23", 100, 8, 0, 0),
-            (T2, "city", 1.0, "master", "2026-07-16", 1000, 2, 0, 0),
-            ("mik_moe:9003", "city", 1.0, "senior", "2026-07-20", 100, 8, 0, 0),
-            ("mik_moe:9004", "city", 1.0, "master", "2026-07-21", 100, 8, 1, 0),
-            ("mik_moe:9005", None, None, "master", "2026-07-22", 50, 4, 0, 0),
-            ("mik_moe:9006", "city", 1.0, "master", "2026-07-25", 10, None, 0, 0),  # topcut NULL
+            # (id, tier, coef, division, date, participants, topcut, is_qual, is_team,
+            #  format, regulation_mark)
+            (T1, "super", 2.0, "master", "2026-07-23", 100, 8, 0, 0, "standard", "GHI"),
+            (T2, "city", 1.0, "master", "2026-07-16", 1000, 2, 0, 0, "standard", "GHI"),
+            ("mik_moe:9003", "city", 1.0, "senior", "2026-07-20", 100, 8, 0, 0,
+             "standard", "GHI"),
+            ("mik_moe:9004", "city", 1.0, "master", "2026-07-21", 100, 8, 1, 0,
+             "standard", "GHI"),
+            ("mik_moe:9005", None, None, "master", "2026-07-22", 50, 4, 0, 0,
+             "standard", "GHI"),
+            ("mik_moe:9006", "city", 1.0, "master", "2026-07-25", 10, None, 0, 0,
+             "standard", "GHI"),  # topcut NULL
+            # task 082：开放赛制（expanded）赛事——口径齐全但永不进 eligible
+            ("mik_moe:9007", "city", 1.0, "master", "2026-07-26", 100, 8, 0, 0,
+             "expanded", "EXP"),
         ]
-        for tid, tier, coef, div, dt, pc, tc, qual, team in tournaments:
+        for tid, tier, coef, div, dt, pc, tc, qual, team, fmt, mark in tournaments:
             conn.execute(
                 "INSERT INTO tournaments (tournament_id, source, series_id, name, tier, "
                 "tier_coef, division, date, location, participant_count, topcut_slots, "
                 "format, regulation_mark, format_end, is_qual, is_team, official_url, "
                 "fetched_at) VALUES (?, 'mik_moe', '99', ?, ?, ?, ?, ?, NULL, ?, ?, "
-                "'standard', 'GHI', 'CSV9C', ?, ?, NULL, '2026-08-01')",
-                (tid, f"黄金赛{tid[-4:]}", tier, coef, div, dt, pc, tc, qual, team),
+                "?, ?, 'CSV9C', ?, ?, NULL, '2026-08-01')",
+                (tid, f"黄金赛{tid[-4:]}", tier, coef, div, dt, pc, tc, fmt, mark,
+                 qual, team),
             )
 
         decks = [
@@ -84,7 +95,7 @@ def build_golden_db(db_path: Path) -> Path:
             ("mik_moe:101", "full"), ("mik_moe:102", "full"), ("mik_moe:103", "full"),
             ("mik_moe:104", "full"), ("mik_moe:105", "full"), ("mik_moe:106", "partial"),
             ("mik_moe:107", "full"), ("mik_moe:108", "full"), ("mik_moe:109", "full"),
-            ("mik_moe:110", "full"),
+            ("mik_moe:110", "full"), ("mik_moe:112", "full"),
         ]
         for did, ms in decks:
             conn.execute(
@@ -106,6 +117,7 @@ def build_golden_db(db_path: Path) -> Path:
             ("mik_moe:108", "mik_moe:9004", 1, 10.0, None, None, None),
             ("mik_moe:109", "mik_moe:9005", 1, 10.0, None, None, None),
             ("mik_moe:110", "mik_moe:9006", 1, 10.0, None, None, None),
+            ("mik_moe:112", "mik_moe:9007", 1, 10.0, None, None, None),  # expanded 赛
         ]
         for i, (did, tid, rank, pts, wins, losses, ties) in enumerate(appearances):
             conn.execute(
@@ -133,6 +145,7 @@ def build_golden_db(db_path: Path) -> Path:
             ("mik_moe:108", "GOLD-001", 1, "pokemon"),
             ("mik_moe:109", "GOLD-001", 1, "pokemon"),
             ("mik_moe:110", "GOLD-001", 1, "pokemon"),
+            ("mik_moe:112", "GOLD-001", 1, "pokemon"),  # expanded 赛卡组
         ]
         for did, cid, cnt, scope in deck_cards:
             conn.execute(

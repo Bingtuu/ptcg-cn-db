@@ -3,7 +3,17 @@
 import pytest
 
 from ptcgdb.stats.engine import StatsParams, usage, winrate, wws
-from tests.golden_stats import AS_OF, DATE_FROM, DATE_TO, G1, G2, G3, build_golden_db, expected
+from tests.golden_stats import (
+    AS_OF,
+    DATE_FROM,
+    DATE_TO,
+    G1,
+    G2,
+    G3,
+    T7,
+    build_golden_db,
+    expected,
+)
 
 TOL = 1e-9
 
@@ -72,6 +82,27 @@ def test_usage_filters(env):
     )
     _, meta = usage(db, params)
     assert meta["n_tournaments"] == 4  # T1/T2/T4/T6（T5 缺权重仍排除）
+
+
+def test_expanded_tournament_excluded(env):
+    """task 082 / PRD v1.45：T7（format='expanded'，口径齐全）不进任何指标的 eligible。
+
+    golden 期望值按「无 T7」手工计算——本测试通过即证明 expanded 赛事未泄漏：
+    WUR 分母、B 层 q0、meta n_tournaments 任一含 T7 都会偏离期望值。
+    """
+    db, params, exp = env
+    import sqlite3
+
+    conn = sqlite3.connect(db)
+    assert conn.execute(
+        "SELECT format FROM tournaments WHERE tournament_id=?", (T7,)
+    ).fetchone()[0] == "expanded"
+    conn.close()
+    stats, meta = usage(db, params)
+    assert meta["n_tournaments"] == 3  # T1/T2/T6；T7 expanded 排除
+    _, meta_b = winrate(db, params, layer="b")
+    assert meta_b["n_tournaments"] == 2  # B 层同口径：T7 有 topcut 也不进
+    assert meta_b["q0"] == pytest.approx(exp["q0"], abs=TOL)
 
 
 def test_winrate_b_layer(env):

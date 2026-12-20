@@ -149,7 +149,7 @@ def test_en_fan_in_migrates_all_references_aliases_and_earliest_metadata(tmp_pat
     _seed_cn_slowpoke(db_path)
     summary = IdentityMigrationSummary()
 
-    assert apply_migrations(db_path, raw_dir=raw_dir, summary=summary) == 14
+    assert apply_migrations(db_path, raw_dir=raw_dir, summary=summary) == 15
 
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys=ON")
@@ -291,7 +291,7 @@ def test_inconsistent_deck_cards_are_rebuilt_from_deterministic_raw(tmp_path):
         [(old_first, 3, "Slowpoke"), (old_second, 5, "Slowpoke")],
     )
 
-    assert apply_migrations(db_path, raw_dir=raw_dir) == 14
+    assert apply_migrations(db_path, raw_dir=raw_dir) == 15
 
     conn = sqlite3.connect(db_path)
     try:
@@ -335,7 +335,7 @@ def test_site_raw_drives_fan_in_and_orm_alias(tmp_path):
         source="limitless_site",
     )
 
-    assert apply_migrations(db_path, raw_dir=raw_dir) == 14
+    assert apply_migrations(db_path, raw_dir=raw_dir) == 15
 
     from ptcgdb.orm import DeckIdAlias
 
@@ -394,7 +394,7 @@ def test_init_db_cli_passes_raw_dir_and_prints_migration_summary(tmp_path):
     )
 
     assert result.exit_code == 0, result.output
-    assert "user_version=14" in result.output
+    assert "user_version=15" in result.output
     assert "old_decks=1" in result.output
     assert "aliases=1" in result.output
 
@@ -437,7 +437,7 @@ def test_raw_rebuild_maps_cards_and_aggregates_null_rows_without_adding_counts(t
     finally:
         conn.close()
 
-    assert apply_migrations(db_path, raw_dir=raw_dir) == 14
+    assert apply_migrations(db_path, raw_dir=raw_dir) == 15
 
     conn = sqlite3.connect(db_path)
     try:
@@ -497,7 +497,7 @@ def test_same_day_metadata_uses_stable_appearance_id_not_legacy_order(tmp_path):
     assert bob_id < alice_id
     assert old_bob > old_alice
 
-    assert apply_migrations(db_path, raw_dir=raw_dir) == 14
+    assert apply_migrations(db_path, raw_dir=raw_dir) == 15
 
     conn = sqlite3.connect(db_path)
     try:
@@ -523,7 +523,7 @@ def test_valid_resolved_miss_is_revalidated_and_remapped_without_losing_time(tmp
     )
     _seed_cn_slowpoke(db_path)
 
-    assert apply_migrations(db_path, raw_dir=raw_dir) == 14
+    assert apply_migrations(db_path, raw_dir=raw_dir) == 15
 
     conn = sqlite3.connect(db_path)
     try:

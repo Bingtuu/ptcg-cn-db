@@ -30,10 +30,10 @@ def test_export_tournament_four_files(env):
         assert f"{name}.jsonl" in EXPORT_FILES
         assert (dist / f"{name}.jsonl").exists()
     # manifest.counts 加四项
-    assert manifest["counts"]["tournaments"] == 6
-    assert manifest["counts"]["decks"] == 10
-    assert manifest["counts"]["deck_appearances"] == 10
-    assert manifest["counts"]["deck_cards"] == 14
+    assert manifest["counts"]["tournaments"] == 7
+    assert manifest["counts"]["decks"] == 11
+    assert manifest["counts"]["deck_appearances"] == 11
+    assert manifest["counts"]["deck_cards"] == 15
     # checksums 覆盖新文件
     checksums = (dist / "checksums.sha256").read_text(encoding="utf-8")
     for name in ("tournaments", "decks", "deck_appearances", "deck_cards"):

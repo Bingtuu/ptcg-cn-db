@@ -2,9 +2,11 @@
 
 > 开始工作前先读本文件。只记录当前状态、有效决策和未关闭事项；完整历史见 [2026-10-25 归档](docs/archive/STATUS-2026-10-25.md)，任务细节见 `tasks/done/` 与 `reports/`。
 >
-> 最近更新：2026-12-19；PRD v1.44；实时库 user_version=14 / schema_version=3.0.0。
+> 最近更新：2026-12-19（数据轮询日；task 082 于 2026-12-20 完工）；PRD v1.45；实时库 user_version=15 / schema_version=3.0.0。
 
 ## 当前状态
+
+**task 082 DONE：统计池排除非标准赛制赛事（PRD v1.45）。** 12 月窗 19 场合格赛事混入 2 场 expanded（mik 城市赛开放赛制场次，全库 10 场第三赛季起；上游 regulation=Expanded 保真入库无错，缺口在 eligible 无 format 过滤）——六个 canonical SQL 与 engine.py 内联 eligible 统一 `format = 'standard'` 正向过滤（未知赛制不进池），v_tournament_weights 加 format 列（migration 015，jsonldb 同步）；dist 契约不动不升 schema major。TDD（golden T7 期望值不变 + 显式排除测试），全量 **1345 passed** + ruff 净；真实库升 user_version=15，12 月窗合格口径 19→17。
 
 **task 081 DONE：文档摘要一致性检查。** 新增只读脚本 `tools/check_doc_consistency.py`，以 STATUS 当前数据为源核对 README/AGENTS 摘要数字，实时库与 dist 快照分口径；CI 在 PR 上拦截漂移。全量 **1344 passed** + ruff 净。
 
@@ -28,12 +30,13 @@
 - dist schema 3.0.0：**v20261219.6 / data_version=6**，赛事快照 1,294 场 / 86,447 套卡组 / 122,632 条出战 / 210,480 桌；十四件套计数与实时 SQL 全对平；`data_revisions`——cards.jsonl added=11（SVP +5、30thP +6）/ changed=1，tournaments added=84、decks added=5,380（diff 基准为上个导出 v20261121.5）。
 - **3710 口径**：第 1 页 64 队忠实入库 351 行出战（raw rank 全 -1 保真；共用卡组 `mik_moe:688431` 两队各一条独立 rank=-1 出战）；整场 108 队——**task 075 确证补抓不可行（2026-11-08）**：mik v3 已删除该赛事（rank page-2 实探 code=400「该赛事不存在」，秋季场预赛改号 3754/正赛 3734），第 2 页 44 队永久不可恢复，3710 以 top64 为最终状态；3754 随常规轮询自然收编。
 - **mik 源**：2026-10-31 停摆结论已于 11-07 翻案——v3 卡牌/赛事 API 全部恢复，按原管线正常轮询（详见「当前运维与技术债」首条）；areazero 新域维持不采集政策。
-- 测试基线：**1344 passed**（task 081 后）、ruff 全净。
+- 测试基线：**1345 passed**（task 082 后）、ruff 全净。
 
 ## 当前任务队列
 
 | 任务 | 状态 | 范围 |
 |---|---|---|
+| 082 | DONE | 统计池排除非标准赛制赛事（PRD v1.45）：eligible 统一 format='standard'，migration 015 视图加 format 列，真实库 user_version=15 |
 | 081 | DONE | 文档摘要一致性检查：STATUS 为源核对 README/AGENTS 实时库与 dist 快照数字，CI 拦截漂移 |
 | 080 | DONE | manifest 记录级修订日志（PRD v1.44）：data_revisions 记录级 diff 补 data_changes 行数差集的就地修订盲区，TDD 5 项，1322 全绿 |
 | 079 | DONE | .scratch 治理：删 31 个历史整库备份（4.2GB）+ 站方 cookie 残留，.gitignore 收口整体忽略；目录结构遵循 PRD §8 无需重组 |

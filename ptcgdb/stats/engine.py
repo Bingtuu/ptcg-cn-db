@@ -122,6 +122,7 @@ def _base_meta(
         "AND (? = 1 OR is_qual = 0) AND (? = 1 OR is_team = 0) "
         "AND (? IS NULL OR INSTR(',' || ? || ',', ',' || tier || ',') > 0) "
         "AND (? IS NULL OR basis = ?) "
+        "AND format = 'standard' "  # 赛制口径（v1.45，task 082）
         "AND static_weight IS NOT NULL "
         "AND (? = 0 OR (topcut_slots IS NOT NULL AND participant_count IS NOT NULL))",
         (
@@ -180,6 +181,7 @@ def _granularity_meta(
                 AND (? = 1 OR is_qual = 0) AND (? = 1 OR is_team = 0)
                 AND (? IS NULL OR INSTR(',' || ? || ',', ',' || tier || ',') > 0)
                 AND (? IS NULL OR basis = ?)
+                AND format = 'standard'  -- 赛制口径（v1.45，task 082）
                 AND static_weight IS NOT NULL)
         """,
         (
@@ -261,6 +263,7 @@ def _resolve_layer(conn: sqlite3.Connection, params: StatsParams, layer: str) ->
         "AND (? = 1 OR t.is_qual = 0) AND (? = 1 OR t.is_team = 0) "
         "AND (? IS NULL OR INSTR(',' || ? || ',', ',' || t.tier || ',') > 0) "
         "AND (? IS NULL OR t.basis = ?) "
+        "AND t.format = 'standard' "  # 赛制口径（v1.45，task 082）
         "AND t.static_weight IS NOT NULL LIMIT 1",
         (
             params.date_from,
@@ -329,6 +332,7 @@ def _pairing_coverage(conn: sqlite3.Connection, params: StatsParams) -> dict[str
               AND (? = 1 OR is_qual = 0) AND (? = 1 OR is_team = 0)
               AND (? IS NULL OR INSTR(',' || ? || ',', ',' || tier || ',') > 0)
               AND (? IS NULL OR basis = ?)
+              AND format = 'standard'  -- 赛制口径（v1.45，task 082）
               AND static_weight IS NOT NULL
         ),
         covered AS (

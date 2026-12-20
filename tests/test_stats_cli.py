@@ -108,7 +108,7 @@ def test_query_select(db):
     )
     assert result.exit_code == 0
     payload = json.loads(result.output)
-    assert payload["data"][0]["c"] == 10
+    assert payload["data"][0]["c"] == 11
 
 
 def test_query_with_cte(db):
@@ -136,7 +136,7 @@ def test_query_rejects_writes(db, sql):
     assert result.exit_code != 0
     # 数据库未被修改（只读打开）
     conn = sqlite3.connect(db)
-    assert conn.execute("SELECT count(*) FROM decks").fetchone()[0] == 10
+    assert conn.execute("SELECT count(*) FROM decks").fetchone()[0] == 11
     conn.close()
 
 

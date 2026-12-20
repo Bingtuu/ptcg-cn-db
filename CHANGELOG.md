@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Unreleased] - 2026-12-20
+
+### Changed
+
+- task 082 统计池排除非标准赛制赛事（PRD v1.45 FR-9.4 增补，migration 015，user_version=15）：mik 城市赛存在 regulation=Expanded 开放赛制场次（全库 10 场，第三赛季起；卡组可含退标卡），上游字段保真入库不动，但六个 canonical SQL（wur/wws/winrate_a/winrate_b/card_drilldown/matchup）的 eligible 与 engine.py 内联 eligible 片段（meta n_tournaments / excluded_no_archetype / layer 判定 / pairing 覆盖）此前无 format 过滤，致其混入标准环境统计——eligible 统一 `format = 'standard'` 正向过滤（未知赛制 NULL 不进池不猜）；`v_tournament_weights` 加 format 列承载（jsonldb._DDL 同步）。dist 契约不动、不升 schema major；全库仅 mik 10 场 expanded 受影响，其余源 format 全 standard 零漂移。黄金数据集加 T7 expanded 赛事（期望值不变）+ 显式排除测试；1345 全量绿 + ruff 净
+
 ## [v20261219.1] - 2026-12-19
 
 ### Changed

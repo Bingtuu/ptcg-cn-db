@@ -181,7 +181,7 @@ def test_migration_014_backfills_deterministic_legacy_identity_without_losing_ro
     old_query = f"SELECT {old_columns} FROM deck_appearances ORDER BY rowid"
     try:
         before = other.execute(old_query).fetchall()
-        assert apply_migrations(first_db) == 14
+        assert apply_migrations(first_db) == 15
         after = conn.execute(old_query).fetchall()
         assert after == before
 
@@ -193,7 +193,7 @@ def test_migration_014_backfills_deterministic_legacy_identity_without_losing_ro
             'legacy:["mik_moe:deck-a","mik_moe:tournament",1,"player-b",2]',
         ]
         assert len({row[2] for row in rows}) == 2
-        assert apply_migrations(second_db) == 14
+        assert apply_migrations(second_db) == 15
         assert rows == other.execute(
             "SELECT rank, appearance_key, appearance_id FROM deck_appearances ORDER BY rowid"
         ).fetchall()
@@ -207,7 +207,7 @@ def test_migration_014_backfills_deterministic_legacy_identity_without_losing_ro
 
 def test_migration_014_enforces_identity_and_alias_constraints(tmp_path):
     db_path = tmp_path / "test.db"
-    assert apply_migrations(db_path) == 14
+    assert apply_migrations(db_path) == 15
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
     try:
@@ -282,4 +282,4 @@ def test_migration_014_failure_rolls_back_to_13_and_can_retry(tmp_path):
     finally:
         conn.close()
 
-    assert apply_migrations(db_path) == 14
+    assert apply_migrations(db_path) == 15

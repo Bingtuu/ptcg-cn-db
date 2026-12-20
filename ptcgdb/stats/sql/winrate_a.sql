@@ -33,6 +33,7 @@ WITH eligible AS (
 	  AND (:include_team = 1 OR is_team = 0)
 	  AND (:tiers IS NULL OR INSTR(',' || :tiers || ',', ',' || tier || ',') > 0)
 	  AND (:basis IS NULL OR basis = :basis)
+	  AND format = 'standard'  -- 赛制口径（v1.45，task 082）：只含标准赛制，未知赛制（NULL）不进池
 	  AND static_weight IS NOT NULL
 ),
 covered AS (  -- pairings 覆盖的 eligible 赛事（exclude 口径的消费范围）

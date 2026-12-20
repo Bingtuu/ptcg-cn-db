@@ -78,7 +78,7 @@ def build_arch_db(db_path: Path) -> Path:
             "tier_coef, division, date, location, participant_count, topcut_slots, "
             "format, regulation_mark, format_end, is_qual, is_team, official_url, "
             "fetched_at) VALUES (?, 'pokemon_card_jp', NULL, 'JP粒度赛', 'cl', 2.0, "
-            "NULL, '2026-07-20', NULL, NULL, 16, NULL, NULL, NULL, 0, 0, NULL, "
+            "NULL, '2026-07-20', NULL, NULL, 16, 'standard', NULL, NULL, 0, 0, NULL, "
             "'2026-08-01')",
             (TJ,),
         )

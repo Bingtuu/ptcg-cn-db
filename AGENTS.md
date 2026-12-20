@@ -2,14 +2,14 @@
 
 简中 PTCG 标准环境卡牌数据库。本地 SQLite 卡牌库 + 数据管线 + 更新机制，为下游规则引擎、AI 对战模拟和胜率统计提供数据基建。
 
-- **权威设计**：`docs/简中PTCG卡牌数据库_PRD与技术方案.md`（v1.44）。
+- **权威设计**：`docs/简中PTCG卡牌数据库_PRD与技术方案.md`（v1.45）。
 - **当前进展**：`STATUS.md`，开始工作前先读；完整旧历史在 `docs/archive/STATUS-2026-10-25.md`。
 - **数据源**：`docs/data-sources.md`。
 - **任务规范**：`tasks/README.md`。
 
 ## 当前摘要
 
-卡牌实时库为 140 系列 / 13,690 行（13,682 active + 8 deprecated；2026-12-19 轮询，L0 收编 SVP 578→583 / 30thP 34→40），schema_version=3.0.0 / user_version=14；dist 快照 v20261219.6 / schema 3.0.0（与实时库分开表述）；测试基线 **1344 passed**（task 081 后）。task 061–081 除 068 部分落地外均 DONE（含 069 GHIJ 收割轮、076 英文桥探测、077 rollback 备份选择优先级修复、080 manifest 记录级修订日志、081 文档摘要一致性检查），处于运维/轮询节奏。真实库与 dist 的数字必须按各自版本表述，不混为同一快照。
+卡牌实时库为 140 系列 / 13,690 行（13,682 active + 8 deprecated；2026-12-19 轮询，L0 收编 SVP 578→583 / 30thP 34→40），schema_version=3.0.0 / user_version=15；dist 快照 v20261219.6 / schema 3.0.0（与实时库分开表述）；测试基线 **1345 passed**（task 082 后）。task 061–082 除 068 部分落地外均 DONE（含 069 GHIJ 收割轮、076 英文桥探测、077 rollback 备份选择优先级修复、080 manifest 记录级修订日志、081 文档摘要一致性检查、082 统计池排除非标准赛制赛事），处于运维/轮询节奏。真实库与 dist 的数字必须按各自版本表述，不混为同一快照。
 
 代码结构按 PRD 第 8 章：`ptcgdb/` 下 `orm/schemas/migrations/scrapers/normalize/validate/legal/monitor/export/sdk/accept/mapping/stats`，不要自行发明布局。
 
